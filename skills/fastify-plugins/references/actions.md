@@ -55,7 +55,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: fastify/workflows/.github/workflows/plugins-ci.yml@ef591e2186785d5ab36b9fe6a79c7ce2f1d94e57 # v7.0.0
+    uses: fastify/workflows/.github/workflows/plugins-ci.yml@731d0cca9a6a5b9586dad6b0326d49001ab9216f # v7.2.0
     with:
       license-check: true
       lint: true
@@ -87,7 +87,7 @@ When a plugin tests against an external backing service, use the matching reusab
 ## 3. Plugin Releases (`.github/workflows/release.yml` & Trusted Publishing)
 
 ### A. Standard `.github/workflows/release.yml`
-For a repository using `fastify/workflows/.github/workflows/reusable-release.yml`, the caller follows this pattern:
+For a repository using `fastify/workflows/.github/workflows/reusable-release.yml` (v7.2.0 supports prerelease bumps, `preid`, `dist-tag`, and `make-latest`; confirm the target checkout's pin):
 
 ```yaml
 name: Release the package
@@ -103,6 +103,15 @@ on:
           - patch
           - minor
           - major
+          - prepatch
+          - preminor
+          - premajor
+          - prerelease
+      preid:
+        description: 'Prerelease identifier (e.g. rc), used by the pre* bump types'
+        required: false
+        type: string
+        default: 'rc'
 
 permissions: {}
 
@@ -110,31 +119,37 @@ jobs:
   release:
     permissions:
       id-token: write # required for npm provenance via OIDC
-      contents: write # required to push the release commit and the tag
-    uses: fastify/workflows/.github/workflows/reusable-release.yml@b1a11bce713bc857e52b2231fec3c89071ad3135
+      contents: write # required to create the release commit and tag via the GitHub API
+    uses: fastify/workflows/.github/workflows/reusable-release.yml@731d0cca9a6a5b9586dad6b0326d49001ab9216f # v7.2.0
     with:
       semver: ${{ inputs.semver }}
+      preid: ${{ inputs.preid }}
 ```
 
+For Fastify 5 maintenance branches (`vX.x`), plugin repos commonly restrict `semver` to `patch`/`minor` and run a small `dist-tag` pre-job (using explicit `shell: bash` for `-e -o pipefail`) that compares the branch major against `npm view "$name" dist-tags.latest` and passes `dist-tag` (`latest` while still current, or `fastify5` once a newer major takes `latest`) and `make-latest` to `reusable-release.yml`.
+
 ### B. How the Plugin Release Lifecycle Works
-When a maintainer triggers `Release the package` (`workflow_dispatch`) from the GitHub Actions tab and selects `patch`, `minor`, or `major`:
+When a maintainer triggers `Release the package` (`workflow_dispatch`) from the GitHub Actions tab and selects the bump type:
 1. **Deployment Environment Gate (`release`):**
    - The job runs inside the `release` GitHub deployment environment (configurable via `with: environment: release`).
    - In repository *Settings -> Environments -> release*, maintainers configure:
      - **Required reviewers** (e.g., `fastify/release` team) so the workflow pauses until an authorized maintainer approves.
      - **Prevent self-review** so the maintainer who triggered the run cannot approve their own release.
      - **Deployment branches** restricted to `main` (or active release branches).
-2. **Version Bump & Commit:**
-   - Runs `npm version <patch|minor|major> --no-git-tag-version`, stages `package.json`, commits `"Bumped vX.Y.Z"`, and pushes the commit to `origin HEAD`.
+2. **Input Validation & Version Bump:**
+   - Validates `semver`, optional `preid`, and `dist-tag` upfront (rejects `pre*` bumps under `dist-tag: latest` and semver-like `dist-tag` values before modifying the repo).
+   - Runs `npm version "$(printf '%s' "$BUMP_TYPE")" ${PREID:+--preid "$PREID"} --no-git-tag-version` and stages tracked files with `git add -u`.
 3. **Optional Build Step (`release:build`):**
    - Runs `npm install --ignore-scripts --no-audit --no-fund` followed by `npm run --if-present release:build`.
    - If the plugin requires a TypeScript build step before publishing (such as `@fastify/type-provider-typebox`), `package.json#scripts` **must** define `"release:build": "npm run build"` and `"files": ["dist", "index.ts"]`.
-4. **OIDC Trusted Publishing to npm (`--provenance`):**
-   - Runs `npm publish --provenance --access public`.
+4. **GitHub-Signed Release Commit:**
+   - Uses `actions/checkout` with `persist-credentials: false` and creates the `"Bumped vX.Y.Z"` commit through the GitHub GraphQL API (`createCommitOnBranch`) so the commit shows as `Verified`.
+5. **OIDC Trusted Publishing to npm (`--provenance`):**
+   - Runs `npm publish --provenance --access public --tag "$DIST_TAG"`.
    - Authenticates to npm via OpenID Connect (`id-token: write`) configured as an [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers) bound to the `release` environment—**no `NPM_TOKEN` secret is used**.
    - Ensure `package.json` includes `"publishConfig": { "access": "public" }` for scoped `@fastify/*` packages.
-5. **GitHub Release & Release Notes:**
-   - Creates tag `vX.Y.Z` and a GitHub Release with `generate_release_notes: true` via `softprops/action-gh-release`.
+6. **GitHub Release & Release Notes:**
+   - Creates tag `vX.Y.Z` and a GitHub Release with `generate_release_notes: true` via `softprops/action-gh-release` (`prerelease` and `make_latest` honor `inputs.semver` and `inputs.make-latest`).
 
 ---
 
@@ -160,7 +175,7 @@ jobs:
     permissions:
       issues: write
       pull-requests: write
-    uses: fastify/workflows/.github/workflows/lock-threads.yml@ef591e2186785d5ab36b9fe6a79c7ce2f1d94e57 # v7.0.0
+    uses: fastify/workflows/.github/workflows/lock-threads.yml@731d0cca9a6a5b9586dad6b0326d49001ab9216f # v7.2.0
 ```
 
 ### `.github/workflows/package-manager-ci.yml` (Optional, from `fastify/skeleton`)
@@ -188,7 +203,7 @@ jobs:
   test:
     permissions:
       contents: read
-    uses: fastify/workflows/.github/workflows/plugins-ci-package-manager.yml@ef591e2186785d5ab36b9fe6a79c7ce2f1d94e57 # v7.0.0
+    uses: fastify/workflows/.github/workflows/plugins-ci-package-manager.yml@731d0cca9a6a5b9586dad6b0326d49001ab9216f # v7.2.0
 ```
 
 ---
@@ -252,7 +267,7 @@ updates:
 
 ## 6. Plugin Workflow & Release Review Checklist
 
-1. **40-Character Commit SHA Pinning:** Ensure every `uses: fastify/workflows/...` and any third-party action in `.github/workflows/*.yml` is pinned to a 40-character commit SHA with a version comment (`# v7.0.0`).
+1. **40-Character Commit SHA Pinning:** Ensure every `uses: fastify/workflows/...` and any third-party action in `.github/workflows/*.yml` is pinned to a 40-character commit SHA with a version comment (`# v7.2.0`).
 2. **Caller Permissions Match Reusable Requirements:**
    - `ci.yml` `test` job requires `contents: write` and `pull-requests: write` (needed for the nested `automerge` job).
    - `release.yml` `release` job requires `id-token: write` and `contents: write` with top-level `permissions: {}`.

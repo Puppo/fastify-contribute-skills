@@ -8,12 +8,13 @@ description: Maintain, implement, or review Fastify ecosystem plugins, type prov
 Use this skill when creating, structuring, reviewing, or maintaining **Fastify ecosystem plugins, type providers, or standalone utilities**, including `fastify-plugin`, `@fastify/error`, and `@fastify/deepmerge`.
 
 > **Companion Skills Boundary:**
-> - When reviewing a pull request or diff, pair this skill with [`fastify-code-review`](../fastify-code-review/SKILL.md) for the standardized review flow, severity classification, and Fastify maintainer tone.
+> - When reviewing a pull request or diff, pair this skill with [`fastify-code-review`](../fastify-code-review/SKILL.md) for the standardized review flow, adversarial probes, and Fastify maintainer tone.
+> - When triaging issues or pre-triaging PRs, pair with [`fastify-triage`](../fastify-triage/SKILL.md).
 > - For the [`fastify/fastify`](https://github.com/fastify/fastify) core framework repository, use [`fastify-core`](../fastify-core/SKILL.md).
 > - For the centralized reusable workflows repository ([`fastify/workflows`](https://github.com/fastify/workflows)), use [`fastify-workflows`](../fastify-workflows/SKILL.md).
 > - For the official Fastify website repository ([`fastify/website`](https://github.com/fastify/website)), use [`fastify-website`](../fastify-website/SKILL.md).
 
-Dependency versions and workflow defaults below are examples; confirm them in the target checkout. Blueprint source root observed on 2026-10-14: [fastify/skeleton at `faa3f75`](https://github.com/fastify/skeleton/tree/faa3f75d001739c9f1fae00dd20aab1175341898). Official documentation for the supported Fastify version and package tests determine behavior.
+Dependency versions and workflow defaults below are examples; confirm them in the target checkout. Blueprint source root observed on 2026-12-20: [fastify/skeleton at `faa3f75`](https://github.com/fastify/skeleton/tree/faa3f75d001739c9f1fae00dd20aab1175341898). Fastify v6 pilot packages are dropping Node.js 20 and 22 on `main` while maintaining `5.x` release branches with dedicated `dist-tag` release workflows. Official documentation for the supported Fastify version and package tests determine behavior.
 
 ## Step 1: Classify the Package & Inspect Local Configuration
 

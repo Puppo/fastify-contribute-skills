@@ -7,11 +7,11 @@ description: Maintain or review reusable CI and release definitions in fastify/w
 
 Use this skill when maintaining, reviewing pull requests, or implementing changes inside the **[`fastify/workflows`](https://github.com/fastify/workflows)** repository (`@fastify/workflows`).
 
-> **Boundary Note:** This skill is specifically for maintaining the centralized `fastify/workflows` repository. When reviewing a pull request in `fastify/workflows`, pair this skill with [`fastify-code-review`](../fastify-code-review/SKILL.md). When configuring or maintaining an individual `@fastify/*` plugin repository that *calls* these workflows, use [`fastify-plugins`](../fastify-plugins/SKILL.md) instead.
+> **Boundary Note:** This skill is specifically for maintaining the centralized `fastify/workflows` repository. When reviewing a pull request in `fastify/workflows`, pair this skill with [`fastify-code-review`](../fastify-code-review/SKILL.md). When triaging issues or pre-triaging PRs, pair with [`fastify-triage`](../fastify-triage/SKILL.md). When configuring or maintaining an individual `@fastify/*` plugin repository that *calls* these workflows, use [`fastify-plugins`](../fastify-plugins/SKILL.md) instead.
 
 ---
 
-Repository maps, tool versions, and workflow defaults below are orientation examples. Confirm them in the target checkout before applying them; its configuration and contribution rules determine applicability. Source root observed on 2026-10-14: [fastify/workflows at `b1a11bc`](https://github.com/fastify/workflows/tree/b1a11bce713bc857e52b2231fec3c89071ad3135).
+Repository maps, tool versions, and workflow defaults below are orientation examples. Confirm them in the target checkout before applying them; its configuration and contribution rules determine applicability. Source root observed on 2026-12-20: [fastify/workflows at `d6ec174`](https://github.com/fastify/workflows/tree/d6ec17466850dc5fe492767fa066bf0911e88a29) (latest release `v7.2.0` at [`731d0cc`](https://github.com/fastify/workflows/commit/731d0cca9a6a5b9586dad6b0326d49001ab9216f)).
 
 ## Step 1: Recognize `fastify/workflows` Repository Characteristics
 

@@ -19,17 +19,20 @@ Every workflow in `.github/workflows/` must adhere to OSSF Scorecard and Fastify
    - Set top-level `permissions: {}` on all reusable workflows (`on: workflow_call`) and `permissions: contents: read` on standalone workflows.
    - Declare explicit minimal `permissions:` on every individual job (`contents: read` for test/lint/license jobs; `pull-requests: write` and `contents: write` only on `automerge`).
 3. **`persist-credentials: false` on Checkouts:**
-   - Every `actions/checkout` step in CI, quality, and scorecard workflows must include:
+   - Every `actions/checkout` step across CI, quality, scorecard, and release workflows uses:
      ```yaml
      with:
        persist-credentials: false
      ```
-   - The **only** exception is `reusable-release.yml`, which explicitly sets `persist-credentials: true` and `fetch-depth: 0` so it can push the version-bump commit and tag.
+   - `reusable-release.yml` also uses `persist-credentials: false` (with `fetch-depth: 0`) because it creates its signed release commit through the GitHub GraphQL API (`createCommitOnBranch`) rather than pushing over git.
 4. **No Direct `${{ inputs.* }}` Interpolation in `run:` Shell Scripts:**
    - Interpolating `${{ inputs.foo }}` directly inside a `run:` script allows untrusted input values to break quotes or execute arbitrary shell commands.
-   - Always bind inputs to environment variables (`env:`) and reference `"$ENV_VAR"` in shell commands (see `ALLOWED_ADDITIONAL` in `nested-quality.yml` and `BUMP_TYPE` in `reusable-release.yml`).
+   - Always bind inputs to environment variables (`env:`) and reference `"$ENV_VAR"` in shell commands (see `ALLOWED_ADDITIONAL` in `nested-quality.yml` and `BUMP_TYPE`, `DIST_TAG`, `PREID` in `reusable-release.yml`).
 5. **`--ignore-scripts` by Default:**
    - Use `npm i --ignore-scripts` (or `pnpm install --ignore-scripts` / `yarn install --ignore-engines --ignore-scripts`) unless a specific database workflow (`plugins-ci-postgres.yml`, `plugins-ci-kafka.yml`) requires native addon compilation.
+6. **Shell Pipe & Argument Safety:**
+   - Set explicit `shell: bash` (which enables `-e` and `-o pipefail` in GitHub Actions) on steps piping `gh`, `jq`, or `npm view`, so upstream failures abort the step instead of producing empty variables.
+   - Pass large file payloads (such as `package-lock.json`) to `jq` or other CLI tools via stdin rather than command-line arguments, avoiding Linux's ~128 KB single-argument `ARG_MAX` limit.
 
 ---
 

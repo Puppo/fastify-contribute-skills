@@ -6,7 +6,8 @@ Portable [Agent Skills](https://agentskills.io/specification) for maintaining Fa
 
 | Skill | Use it for |
 |-------|------------|
-| [fastify-code-review](skills/fastify-code-review/SKILL.md) | Reviewing PRs and diffs; pairs with the relevant repository skill below. |
+| [fastify-code-review](skills/fastify-code-review/SKILL.md) | Reviewing PRs and diffs with pre-triage, adversarial probes, and test falsification; pairs with the relevant repository skill below. |
+| [fastify-triage](skills/fastify-triage/SKILL.md) | Triaging GitHub issues, security reports, MREs, duplicate PRs, and operational labels across Fastify repositories. |
 | [fastify-core](skills/fastify-core/SKILL.md) | Framework code, tests, public types, documentation, and workflows in `fastify/fastify`. |
 | [fastify-plugins](skills/fastify-plugins/SKILL.md) | Ecosystem plugins, type providers, and standalone utilities: structure, implementation, tests, types, CI, and releases. |
 | [fastify-workflows](skills/fastify-workflows/SKILL.md) | Reusable CI and release workflow definitions in `fastify/workflows`. |
@@ -22,7 +23,7 @@ Install with the multi-agent skills installer:
 npx skills add Puppo/fastify-contribute-skills
 ```
 
-For manual installation, copy the desired folders from `skills/` into your agent's skill directory. To link all five from a local clone, run this from the repository root and replace the destination with your agent's directory:
+For manual installation, copy the desired folders from `skills/` into your agent's skill directory. To link all six from a local clone, run this from the repository root and replace the destination with your agent's directory:
 
 ```bash
 skill_destination=/absolute/path/to/your/agent/skills
@@ -51,7 +52,8 @@ npx skills add vercel-labs/agent-skills --skill web-design-guidelines
 
 ## Examples
 
-- **Review:** “Review this PR in fastify/fastify using fastify-code-review and fastify-core. Include findings, verification evidence, and a ready-to-post summary.”
+- **Review:** “Review this PR in fastify/fastify using fastify-code-review and fastify-core. Return separated Local Review Notes (including base-branch test falsification and verification evidence) and a concise Draft GitHub Review.”
+- **Triage:** “Triage this issue in fastify/fastify using fastify-triage. Check duplicates, LTS, SECURITY.md, and MRE, then give me local notes and a short reply draft.”
 - **Plugin:** “Use fastify-plugins to add an option, including relevant runtime tests, public declarations, type tests, and documentation.”
 - **Utility:** “Use fastify-plugins to fix this utility's behavior while preserving its exported API and existing tooling.”
 - **Workflows:** “Use fastify-workflows to update the Node test matrix, check caller compatibility, and synchronize input documentation.”
@@ -59,6 +61,6 @@ npx skills add vercel-labs/agent-skills --skill web-design-guidelines
 
 ## Review and validation behavior
 
-Reviews preserve the user's working tree. They record the repository and reviewed revisions, verify that local checks test the correct commit, and use isolated temporary checkouts when necessary. Reports distinguish local tests, coverage gates, and remote CI; unavailable checks are marked `Not run` with a reason.
+Reviews and triage preserve the user's working tree and leave GitHub state untouched. Reviews record the repository and reviewed revisions, verify that local checks test the correct commit, use isolated temporary checkouts (including for base-branch test falsification), and distinguish local tests, coverage gates, and remote CI; unavailable checks are marked `Not run` with a reason.
 
-Implementation follows the target repository's contribution and release process. Review comments are prepared locally; posting them requires an explicit request. Follow the target repository's rules about human-opened PRs, including [Fastify core's contribution policy](https://github.com/fastify/fastify/blob/main/CONTRIBUTING.md).
+Outputs separate private **Local Review/Triage Notes** (evidence, severity tags, SHAs, command logs) from concise **Draft GitHub Review/Comment** text written in Fastify maintainers' real style, avoiding boilerplate AI comments on organization threads. Implementation follows the target repository's contribution and release process. Posting comments, applying labels, closing threads, or changing PR metadata requires an explicit request. Follow the target repository's rules about human-opened PRs, including [Fastify core's contribution policy](https://github.com/fastify/fastify/blob/main/CONTRIBUTING.md).
