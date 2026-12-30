@@ -11,30 +11,35 @@ Load this reference when reviewing or modifying `reusable-release.yml`, `reusabl
 ### Input Contract
 | Input | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `semver` | `string` | `true` | — | Release bump type: `patch`, `minor`, or `major`. |
+| `semver` | `string` | `true` | — | Release bump type: `patch`, `minor`, `major`, `prepatch`, `preminor`, `premajor`, or `prerelease`. |
+| `preid` | `string` | `false` | `''` | Prerelease identifier (e.g., `rc`, `beta`) used by `pre*` bump types. Leave empty for a numeric-only prerelease. |
 | `node-version` | `string` | `false` | `'lts/*'` | Node.js version used to build and publish. |
 | `runs-on` | `string` | `false` | `'ubuntu-latest'` | Runner used to publish the package. |
 | `environment` | `string` | `false` | `'release'` | GitHub deployment environment that gates the release with required reviewers. |
+| `dist-tag` | `string` | `false` | `'latest'` | npm dist-tag to publish under (use a dedicated tag such as `two` or `fastify5` on maintenance branches). |
+| `make-latest` | `boolean` | `false` | `true` | Whether to mark the GitHub release as latest (set `false` on maintenance branches). |
 
 ### Critical Security & Implementation Invariants in `reusable-release.yml`
 1. **Deployment Environment Gate (`environment: ${{ inputs.environment }}`):**
    - Runs inside the `release` deployment environment by default so consuming repositories can require team approval (e.g., `fastify/release`) and prevent self-review before any step executes.
 2. **Permissions:**
    - Top-level `permissions: {}`.
-   - Job-level `permissions:` grants **only** `id-token: write` (for npm OIDC provenance) and `contents: write` (to push the release commit and tag).
-3. **Shell-Injection-Safe Version Bump:**
-   - Passes `${{ inputs.semver }}` through job `env: BUMP_TYPE: ${{ inputs.semver }}`.
-   - Validates `$BUMP_TYPE` against `patch|minor|major` in a `case` statement before running `npm version`.
-   - Runs `npm version "$(printf '%s' "$BUMP_TYPE")" --no-git-tag-version`, stages tracked files with `git add -u`, commits `"Bumped v${NEW_VERSION#v}"`, and writes sanitized `NEW_VERSION` to `$GITHUB_ENV`.
+   - Job-level `permissions:` grants **only** `id-token: write` (for npm OIDC provenance) and `contents: write` (to create the release commit and tag via the GitHub API).
+3. **Fail-Fast, Shell-Injection-Safe Input Validation:**
+   - Binds `BUMP_TYPE: ${{ inputs.semver }}`, `DIST_TAG: ${{ inputs.dist-tag }}`, and `PREID: ${{ inputs.preid }}` via job `env:`.
+   - Rejects `prepatch`, `preminor`, `premajor`, and `prerelease` bumps under `dist-tag: latest`.
+   - Validates `$PREID` against `^[0-9A-Za-z-]+$` when non-empty.
+   - Validates `$DIST_TAG` (starts with a letter; only alphanumerics, `.`, `_`, or `-`; rejects semver ranges such as `2`, `v2`, `x` and `X.Y.Z-prerelease` strings) before any bump commit is created.
 4. **Checkout & Node Setup Rules:**
-   - `actions/checkout` **must** set `fetch-depth: 0` and `persist-credentials: true` because the workflow pushes the release commit back to `origin HEAD`.
-   - `actions/setup-node` **must** set `registry-url: 'https://registry.npmjs.org'` and `package-manager-cache: false` (never use caching in release builds).
-5. **Install, Build & Publish Sequence:**
+   - `actions/checkout` sets `fetch-depth: 0` and **`persist-credentials: false`** — the release commit is created via the GitHub GraphQL API (`createCommitOnBranch`), not `git push`.
+   - `actions/setup-node` sets `check-latest: true`, `registry-url: 'https://registry.npmjs.org'`, and `package-manager-cache: false` (never use caching in release builds).
+5. **Install, Build, Signed Commit & Publish Sequence:**
+   - `npm version "$(printf '%s' "$BUMP_TYPE")" ${PREID:+--preid "$PREID"} --no-git-tag-version`, `git add -u`, and write sanitized `NEW_VERSION` to `$GITHUB_ENV`.
    - `npm install --ignore-scripts --no-audit --no-fund`
    - `npm run --if-present release:build` (allows TypeScript/bundled packages to build `dist/` even with `--ignore-scripts`)
-   - `git push origin HEAD`
-   - `npm publish --provenance --access public` (uses npm OIDC trusted publishing—never require `NPM_TOKEN`)
-   - `softprops/action-gh-release` with `tag_name: v${{ env.NEW_VERSION }}`, `target_commitish: ${{ github.ref_name }}`, `generate_release_notes: true`, and `make_latest: true`.
+   - Create a GitHub-signed (`Verified`) release commit (`"Bumped v$NEW_VERSION"`) via `gh api graphql` `createCommitOnBranch` using `GH_TOKEN: ${{ github.token }}`, piping staged file contents via stdin to `jq` so large lockfiles do not hit Linux `ARG_MAX`.
+   - `npm publish --provenance --access public --tag "$DIST_TAG"` (uses npm OIDC trusted publishing — no `NPM_TOKEN` required).
+   - `softprops/action-gh-release` with `tag_name: v${{ env.NEW_VERSION }}`, `target_commitish: ${{ github.ref_name }}`, `name: v${{ env.NEW_VERSION }}`, `generate_release_notes: true`, `prerelease: ${{ startsWith(inputs.semver, 'pre') }}`, and `make_latest: ${{ inputs.make-latest && !startsWith(inputs.semver, 'pre') }}`.
 
 ---
 

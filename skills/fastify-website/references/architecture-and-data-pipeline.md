@@ -21,7 +21,7 @@ All of these files are generated at build time by running `npm run build:data` (
 | `src/data/versions.json` | `scripts/fetch-docs.mjs` | `git ls-remote --tags https://github.com/fastify/fastify.git` |
 | `src/data/plugins.json` | `scripts/build-plugin-list.mjs` | `src/content/docs/latest/Guides/Ecosystem.md` |
 | `src/data/plugins-by-downloads.json` | `scripts/fetch-plugin-downloads.mjs` | `src/data/plugins.json` + npm Downloads API |
-| `src/data/benchmarks.json` | `scripts/download-benchmarks.mjs` | `fastify/benchmarks` (`benchmark-results.json`) + `scripts/frameworks.json` |
+| `src/data/benchmarks.json` & `src/data/benchmarks-post.json` | `scripts/download-benchmarks.mjs` | `fastify/benchmarks` (`benchmark-results.json` & `benchmark-results-post.json`) + `scripts/frameworks.json` |
 | `src/data/contributors.json` | `scripts/fetch-contributors.mjs` | GitHub Search & Reviews API across `fastify/*` repos |
 
 ---
@@ -100,9 +100,10 @@ Notice the strict dependency chain in the third branch:
 ## 5. Benchmarks Pipeline (`download-benchmarks.mjs` & `frameworks.json`)
 
 - `scripts/frameworks.json` is tracked in git and defines which frameworks from `fastify/benchmarks` to include (e.g., `fastify`, `koa`, `hapi`, `express`, `restify`, `nest`) along with display names and repository URLs.
-- `scripts/download-benchmarks.mjs` fetches `https://raw.githubusercontent.com/fastify/benchmarks/main/benchmark-results.json`.
-- If the latest `benchmark-results.json` contains invalid/`N/A` metrics for tracked frameworks, it walks the last 10 commits of `fastify/benchmarks` via the GitHub Commits/Git Trees API (`using GH_TOKEN` if provided) until it finds a valid revision.
-- Computes `reference` (max req/sec), filters frameworks with `requests > 0`, sorts descending by `requests`, and writes `src/data/benchmarks.json`.
+- `scripts/download-benchmarks.mjs` fetches `benchmark-results.json` (required) into `src/data/benchmarks.json` (GET) and `benchmark-results-post.json` (optional) into `src/data/benchmarks-post.json` (POST).
+- If the POST results file is missing (`404`), it writes an empty `frameworks` list so the build succeeds and the page hides POST results; any other failure fails the build as with GET.
+- If the latest results contain invalid/`N/A` metrics for tracked frameworks, it walks the last 10 commits of `fastify/benchmarks` via the GitHub Commits/Git Trees API (`using GH_TOKEN` if provided) until it finds a valid revision.
+- Computes `reference` (max req/sec), filters frameworks with `requests > 0`, and sorts descending by `requests`.
 
 ---
 
@@ -127,9 +128,9 @@ Notice the strict dependency chain in the third branch:
 - **`src/data/site.ts`**:
   - `SITE`: site name, tagline, description, URL (`https://fastify.dev`), repo URL, fallback `stars` and `downloads`.
   - `NAV`: top-level navigation links (`/docs/latest`, `/ecosystem/`, `/benchmarks/`, `/organizations/`, `/community/`, `/docs/latest/Reference/LTS/`).
-  - `BENCHMARKS` & `BENCHMARK_STATS`: derived at module load from `~/data/benchmarks.json`, including `self` (Fastify), `express`, and formatted multipliers (`multiplier`, `latencyMultiplier`, `throughputMultiplier`).
+  - `BENCHMARKS` / `BENCHMARK_STATS` and `POST_BENCHMARKS` / `POST_BENCHMARK_STATS`: derived at module load from `~/data/benchmarks.json` and `~/data/benchmarks-post.json`, including `self` (Fastify), `express`, and formatted multipliers (`multiplier`, `latencyMultiplier`, `throughputMultiplier`).
   - `FEATURES`: 6 homepage feature cards (dynamically interpolating Fastify's `~Xk req/s` from `BENCHMARK_STATS`).
-  - `SPONSORS`: array of `{ name, url, image, tier: "collaborator" | "tier_3" | "tier_4", invert?: boolean }`. Logos live in `public/organizations/<image>`.
+  - `COLLABORATOR_ORGANIZATIONS`, `SPONSORS_TIER_4`, `SPONSORS_TIER_3`: arrays of `Sponsor` (`{ name, url, image, invert?: boolean }`), concatenated into `SPONSORS`. Logos live in `public/organizations/<image>`.
   - `LEADS`, `COLLABORATORS`, `PAST_COLLABORATORS`: team rosters rendered on the homepage and `/community/`, and used to classify maintainer vs. community contributors.
 - **`scripts/generate-og-assets.mjs`** (`npm run generate:og-assets`):
   - Uses `sharp` to rasterize `public/favicon.svg` into `public/og-image.png` (1200x630 dark card), `public/apple-touch-icon.png` (180x180), `public/favicon-32x32.png` (32x32), and a valid ICO container `public/favicon.ico`.

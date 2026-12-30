@@ -9,20 +9,21 @@ Specialized workflow and reference guide for maintaining, reviewing pull request
 
 > **Companion Skills Boundary:**
 > - **Repository-Embedded Skills ([`.agents/skills/`](https://github.com/fastify/website/tree/main/.agents/skills) & [`skills-lock.json`](https://github.com/fastify/website/blob/main/skills-lock.json)):** `fastify/website` ships with its own local Agent Skills (currently [`frontend-design`](https://github.com/fastify/website/blob/main/.agents/skills/frontend-design/SKILL.md) and [`web-design-guidelines`](https://github.com/fastify/website/blob/main/.agents/skills/web-design-guidelines/SKILL.md), symlinked in `.claude/skills/`). Always inspect `.agents/skills/` and `skills-lock.json` in the target checkout (or fetch them from `fastify/website` when reviewing remotely) and load the matching embedded skill(s) for UI, styling, copy, and accessibility work.
-> - When reviewing a pull request or diff in `fastify/website`, pair this skill with [`fastify-code-review`](../fastify-code-review/SKILL.md) for the standardized review flow, severity classification, and Fastify maintainer tone.
+> - When reviewing a pull request or diff in `fastify/website`, pair this skill with [`fastify-code-review`](../fastify-code-review/SKILL.md) for the standardized review flow, adversarial probes, and Fastify maintainer tone.
+> - When triaging issues or pre-triaging PRs, pair with [`fastify-triage`](../fastify-triage/SKILL.md).
 > - For `fastify/fastify` core code and `docs/`: use [`fastify-core`](../fastify-core/SKILL.md).
 > - For `@fastify/*` ecosystem plugins and utilities: use [`fastify-plugins`](../fastify-plugins/SKILL.md).
 > - For `fastify/workflows` reusable CI workflows: use [`fastify-workflows`](../fastify-workflows/SKILL.md).
 
-Repository maps, tool versions, and workflow defaults below are orientation examples. Confirm them in the target checkout before applying them; its configuration and contribution rules determine applicability. Source root observed on 2026-10-14: [fastify/website at `9ae2326`](https://github.com/fastify/website/tree/9ae232617372934813e7036e2674a6b0ae9bb7e5).
+Repository maps, tool versions, and workflow defaults below are orientation examples. Confirm them in the target checkout before applying them; its configuration and contribution rules determine applicability. Source root observed on 2026-12-20: [fastify/website at `c965cab`](https://github.com/fastify/website/tree/c965cab226a28e581c6e807f936f7ea304adb207).
 
 ## Scope & Repository Identity
 
 - **In Scope**: `fastify/website` (`package.json` `"name": "@fastify/website"`).
 - **Source-of-Truth Boundaries (CRITICAL)**:
   - **Framework Documentation & Ecosystem List**: Never edit or commit files under `src/content/docs/` or `public/docs/`. Fastify documentation is authored in `fastify/fastify/docs/` (including `docs/Guides/Ecosystem.md`) and fetched at build time by `scripts/fetch-docs.mjs`. Use **`fastify-core`** when documentation prose or ecosystem entries need changes.
-  - **Benchmarks Data**: `src/data/benchmarks.json` is fetched at build time from `fastify/benchmarks` by `scripts/download-benchmarks.mjs`. Only `scripts/frameworks.json` and the rendering components live in `fastify/website`.
-  - **Static Site Roster & Sponsors**: Maintainer rosters (`LEADS`, `COLLABORATORS`, `PAST_COLLABORATORS`), `SPONSORS`, `FEATURES`, and `NAV` are maintained directly in `src/data/site.ts` (with sponsor logos in `public/organizations/`).
+  - **Benchmarks Data**: `scripts/download-benchmarks.mjs` fetches `src/data/benchmarks.json` (GET, required) and `src/data/benchmarks-post.json` (POST, optional fallback) at build time from `fastify/benchmarks`. Only `scripts/frameworks.json` and the rendering components live in `fastify/website`.
+  - **Static Site Roster & Sponsors**: `src/data/site.ts` exports `COLLABORATOR_ORGANIZATIONS`, `SPONSORS_TIER_4`, and `SPONSORS_TIER_3` (concatenated into `SPONSORS`), plus `LEADS`, `COLLABORATORS`, `PAST_COLLABORATORS`, `FEATURES`, and `NAV` (with sponsor logos in `public/organizations/`).
 - **Project-Embedded UI/UX Skills ([`skills-lock.json`](https://github.com/fastify/website/blob/main/skills-lock.json) & [`.agents/skills/`](https://github.com/fastify/website/tree/main/.agents/skills))**:
   - Discover all repository-bundled skills by inspecting `skills-lock.json` and `.agents/skills/*/SKILL.md` in the target checkout (or via `gh api repos/fastify/website/contents/.agents/skills` when reviewing outside a local clone) so any newly added repository skills are automatically picked up.
   - Currently bundled skills in `fastify/website` (also symlinked in `.claude/skills/`):

@@ -106,9 +106,10 @@ Behavior references checked on 2026-10-14 against Fastify revision `e222f53`: [H
    - Request / Reply methods & properties -> `docs/Reference/Request.md` / `docs/Reference/Reply.md`
    - Error codes (`FST_ERR_*`) -> `docs/Reference/Errors.md`
    - Warning / deprecation codes (`FSTWRN*`, `FSTSEC*`, `FSTDEP*`) -> `docs/Reference/Warnings.md`
+   - Breaking changes (`feat!:` / `semver-major`) -> `docs/Guides/Migration-Guide-V6.md`
 2. **Fastify Documentation Style Guide (`docs/Guides/Style-Guide.md`):**
    - **Pronouns:** Use second person ("you") in `docs/Guides/*.md`, and formal third person (avoid "you") in `docs/Reference/*.md`.
    - **No Images or Videos:** Never embed images or videos in `docs/`.
    - **80-Column / Markdown Linting:** Run `npm run lint:markdown` (`markdownlint-cli2`, configured via `.markdownlint-cli2.yaml`) whenever any `.md` file is modified.
-3. **`docs/Guides/Ecosystem.md` Alphabetical Ordering:**
-   - Plugins listed in `docs/Guides/Ecosystem.md` must be strictly alphabetical by name (`lint-ecosystem-order.yml` runs `.github/scripts/lint-ecosystem.js` on PRs touching `Ecosystem.md`).
+3. **`docs/Guides/Ecosystem.md` Ordering & Relevance:**
+   - Plugins listed in `docs/Guides/Ecosystem.md` must be strictly alphabetical by name (`lint-ecosystem-order.yml` runs `.github/scripts/lint-ecosystem.js` on PRs touching `Ecosystem.md`) **and** must genuinely extend or integrate with Fastify (rather than being generic third-party tools).

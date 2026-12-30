@@ -6,13 +6,13 @@ Reference for Astro pages (`src/pages/`), UI components (`src/components/`), URL
 
 | Route File | URL Path | Purpose & Key Details |
 |------------|----------|-----------------------|
-| `src/pages/index.astro` | `/` | Marketing homepage composed of section components in `src/components/index/` (`Hero`, `Why`, `CoreFeatures`, `QuickStart`, `Benchmarks`, `Ecosystem`, `Team`, `Cta`). |
+| `src/pages/index.astro` | `/` | Marketing homepage composed of section components in `src/components/index/` (`Hero`, `Why`, `CoreFeatures`, `QuickStart`, `Benchmarks`, `Ecosystem`, `Sponsors`, `Team`, `Cta`). |
 | `src/pages/docs/index.astro` | `/docs/` | Redirects immediately to `withBase("/docs/latest/")` via `Astro.redirect(target)` + `<meta http-equiv="refresh">`. |
 | `src/pages/docs/[...slug].astro` | `/docs/<version>/<slug>/` | Renders every entry in the `docs` collection inside `DocsShell.astro` (`slug = doc.id.replace(/\/(index\|Index)$/, "")`). Extracts `version = doc.id.split("/")[0]` and `minutesRead` from `remarkPluginFrontmatter`. |
 | `src/pages/docs/[...slug].md.ts` | `/docs/<version>/<slug>.md` | Static `APIRoute` (`GET`) returning the raw Markdown (`doc.body`) with `Content-Type: text/markdown; charset=utf-8` (linked as "View as Markdown" in `DocsShell.astro`). |
 | `src/pages/ecosystem.astro` | `/ecosystem/` | Renders all Core (`official: true`) and Community plugins from `~/data/plugins.json` using `EcosystemCard.astro` with client-side search (`[data-plugin-search]`) matching `data-name` and `data-desc`. |
 | `src/pages/benchmarks.astro` | `/benchmarks/` | Renders Requests/sec, Latency, and Throughput comparisons from `BENCHMARK_STATS` using `BenchStat.astro` and `BenchBars.astro`. |
-| `src/pages/organizations.astro` | `/organizations/` | Displays `collaborator`, `tier_4` (strategic sponsors), and `tier_3` (supporting sponsors) from `SPONSORS` using `OrganizationLogo.astro`. |
+| `src/pages/organizations.astro` | `/organizations/` | Displays `COLLABORATOR_ORGANIZATIONS`, `SPONSORS_TIER_4` (strategic sponsors), and `SPONSORS_TIER_3` (supporting sponsors) from `~/data/site` using `OrganizationLogo.astro`. |
 | `src/pages/community.astro` | `/community/` | Displays top active maintainers & community contributors (`~/data/contributors`), team rosters, community channels, and an interactive client-side Good First Issues filter (`[data-good-first-issues]`). |
 | `src/pages/contributors.astro` | `/contributors/` | Full rolling 30-day activity leaderboard for active maintainers and community contributors with scoring methodology weights. |
 | `src/pages/404.astro` | `/404.html` | Custom 404 error page wrapped in `BaseLayout.astro`. |

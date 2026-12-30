@@ -26,7 +26,8 @@ Fastify core maintains its own CI and maintenance workflows. The table below map
 
 ### Job Dependency Graph in `ci.yml`
 1. **`quality-check`:**
-   - Calls `fastify/workflows/.github/workflows/nested-quality.yml@<sha>` with `license-check: true` and `lint: true` (runs dependency review, production license check, and `npm run lint`).
+   - Calls `fastify/workflows/.github/workflows/nested-quality.yml@<sha>` (pinned to `v7.2.0` as observed on `2026-12-20`) with `license-check: true` and `lint: true` (runs dependency review, production license check, and `npm run lint`).
+   - Note: `.npmrc` sets `min-release-age=7`, which can cause transient CI install failures right after an internal dependency release — verify before treating that as a PR bug.
 2. **`coverage-nix` & `coverage-win` (needs `quality-check`):**
    - Calls `./.github/workflows/coverage-nix.yml` (`ubuntu-latest`) and `./.github/workflows/coverage-win.yml` (`windows-latest`).
    - Both run `npm run coverage:ci-check-coverage` (`borp --coverage --check-coverage --lines 100`).
@@ -56,7 +57,7 @@ Maintainers can trigger specialized workflows on pull requests by applying label
 3. **`missing-types` Label -> `missing_types.yml`:**
    - When a PR with the `missing-types` label is merged, automatically creates a new issue titled `add missing types to [<PR title>]` with labels `["good-first-issue", "typescript"]`.
 4. **`backport <branch>` Label -> `backport.yml`:**
-   - Uses `tibdex/backport` when a merged PR has a `backport` label to open a backport PR against the target maintenance branch (e.g., `5.x`, `4.x`).
+   - Uses `tibdex/backport` when a merged PR has a `backport` label (currently `backport 5.x` for eligible fixes targeting v6 `main`) to open a backport PR against the maintenance branch.
 
 ---
 
